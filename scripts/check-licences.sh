@@ -34,3 +34,9 @@ for project in "$root"/mcp/*/; do
     (cd "$project" && uv sync --locked --no-build --no-install-local)
     uv run --locked --no-build python "$root/scripts/licence_gate.py" --mcp-server "$name" "$@"
 done
+
+# The Android client's own dependencies: the Gradle lockfiles of
+# clients/android, read against the same policy. It needs no Android SDK,
+# only the interpreter, so it runs here rather than in the client's own job.
+printf '\n== clients/android ==\n'
+"$root/scripts/check-android-licences.sh"

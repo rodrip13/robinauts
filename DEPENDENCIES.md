@@ -76,7 +76,7 @@ reason.
 
 ## Where exceptions are written
 
-There are four tables of exceptions below, and every one of them is in this
+There are five tables of exceptions below, and every one of them is in this
 file — a dependency is excepted here or nowhere. Not all of them are about
 development-only dependencies: a row of
 ["Restricted dependencies in use"](#restricted-dependencies-in-use) may be
@@ -96,14 +96,18 @@ is npm's, ["JavaScript build tooling"](#javascript-build-tooling), and
 `frontend/scripts/check-licences.mjs` reads it against
 `frontend/package-lock.json` and what npm installed. They are separate tables
 because the two gates read two different lockfiles, not because the rules
-differ; the rules are the ones on this page.
+differ; the rules are the ones on this page. The fifth is Gradle's,
+["Gradle dependencies with unreadable metadata"](#gradle-dependencies-with-unreadable-metadata),
+and `scripts/android_licence_gate.py` reads it against the Android client's
+lockfile.
 
 What ships in the JavaScript bundle is not excepted anywhere: it is the
 allowed list or nothing, enforced at build time by `rollup-plugin-license`.
 What that gate can and cannot see is written out under
-["JavaScript build tooling"](#javascript-build-tooling) below.
+["JavaScript build tooling"](#javascript-build-tooling) below. What the
+Android client ships is held the same way: the allowed list, and nothing else.
 
-A fifth table, ["Advisories with no fix"](#advisories-with-no-fix), excepts
+A sixth table, ["Advisories with no fix"](#advisories-with-no-fix), excepts
 no licence: it is npm's, and about known vulnerabilities.
 
 An exception is a signature, not a switch. It can cover metadata that names
@@ -398,6 +402,69 @@ build still refuses what it can judge without resolving anything: CSS Modules,
 any stylesheet language but plain `.css`, and a `<style>` block in
 `index.html`. A scanner that agrees with the resolver is future work; until
 then, the by-hand list is the record.
+
+
+## Android build tooling
+
+The client's own build: Gradle, the Android Gradle Plugin, the Kotlin
+compiler and what they bring. None of it is in an artifact this project
+distributes — the APK carries none of it, the wheel carries none of it — and
+none of it is vendored here: the build fetches it from the same public
+repositories the client's dependencies come from, the way it fetches `reuse`
+and `pip-audit` as tools that only look at the tree.
+
+**It is a tool, not a dependency, and the licence gate reads the client's
+runtime classpath rather than this tree.** The gate is
+`scripts/android_licence_gate.py`, and it reads
+`clients/android/app/gradle.lockfile`: the modules in the configurations whose
+name ends in `RuntimeClasspath`, which are the modules the APK carries. The
+rest of that lockfile — the Kotlin compiler's classpath, the lint tooling, the
+annotation processors — is the build's own business, and so is the
+`buildscript-gradle.lockfile` beside it.
+
+That is a decision, and it was taken with the facts in hand. The build tree
+holds copyleft the policy forbids in a dependency: **LGPL-2.1**
+(`net.java.dev.jna:jna`, `org.jetbrains.intellij.deps:trove4j`), **GPL-2.0
+with the classpath exception** (`javax.annotation:javax.annotation-api`) and
+**MPL-1.1** (`com.googlecode.juniversalchardet:juniversalchardet`), among
+others that state no licence at all. No exception covers a forbidden licence,
+so a gate that read this tree would fail on a tree that cannot be changed: the
+Android Gradle Plugin is how an Android client is built, and there is no build
+without it.
+
+What the decision does not say is that these licences are harmless. It says
+that this project does not distribute them, does not link them into anything
+it ships and does not vendor them. A client built here carries the runtime
+classpath and nothing else, and that classpath is held to the allowed list
+with no exception of any kind.
+
+The project's owner took this decision on 2026-11-20.
+
+## Gradle dependencies with unreadable metadata
+
+A Maven POM states its licence in free text, and states it, when it states
+one, in the POM itself or in the POM it inherits from: a POM that declares no
+licence of its own takes its parent's, which is how Maven reads it, and the
+gate follows that chain.
+
+What is left over is a POM that publishes no licence at all, and a module
+whose parent publishes none either. A POM that says nothing is not a POM
+that is allowed: the gate fails closed on it, as it does on a licence it
+cannot resolve.
+
+This table is where a person writes down what they read, for one version of
+one module. `scripts/android_licence_gate.py` reads it against the client's
+lockfile and holds every row to it:
+
+- the module and the version are the ones the lockfile pins;
+- the licence is on the allowed list;
+- the POM still says what it said: a module whose POM now names a licence the
+  gate can read needs no row, and a row for one that does is a row to remove.
+
+The table has no row at present.
+
+| module | version | licence | why it is acceptable |
+|---|---|---|---|
 
 
 ## Advisories with no fix

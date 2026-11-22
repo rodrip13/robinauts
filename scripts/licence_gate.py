@@ -26,7 +26,6 @@ import hashlib
 import json
 import re
 import sys
-import tomllib
 import urllib.error
 import urllib.request
 from collections.abc import Collection, Iterable, Sequence
@@ -1345,6 +1344,11 @@ def _licence_text(
 
 def _project_name(pyproject_path: Path) -> str | None:
     """The name of the project the lockfile belongs to, if it can be read."""
+    # Imported here and not at the top: the Android gate beside this one
+    # imports this module for its policy and its licence spellings, and runs
+    # on a Python that need not have `tomllib`.
+    import tomllib
+
     try:
         pyproject = tomllib.loads(pyproject_path.read_text(encoding="utf-8"))
     except (OSError, tomllib.TOMLDecodeError):
@@ -1363,6 +1367,10 @@ def run(
 ) -> int:
     """`composed` says whether the lock's project is composed from the backend, as an extra
     worker is; left out, any lock but the backend's own is taken to be."""
+    # As in `_project_name` above: imported here so that this module can be
+    # imported by the Android gate on a Python without `tomllib`.
+    import tomllib
+
     policy = parse_policy(dependencies_path.read_text(encoding="utf-8"))
     lock = tomllib.loads(lock_path.read_text(encoding="utf-8"))
     beside: set[tuple[str, str]] = set()

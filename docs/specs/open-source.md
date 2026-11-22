@@ -84,10 +84,13 @@ On GitHub Actions, all blocking, all present from day zero:
 - JavaScript: the build-time licence allowlist; the committed list of
   bundled packages compared with the build; `npm audit`, save the advisories
   `DEPENDENCIES.md` records as having no fix; `npm audit signatures`.
+- Android: a licence gate over the client's runtime classpath — what the APK
+  carries — with the build's own tree recorded as a tool and not a dependency
+  ([DEPENDENCIES.md](../../DEPENDENCIES.md), "Android build tooling").
 - `reuse lint`; a DCO check; the architecture contracts
   ([architecture/rules.md](../architecture/rules.md)); the lint rule that
   keeps the chat behind its seam. Secret scanning is planned.
-- Dependabot for uv, npm and GitHub Actions, with a 10-day cooldown.
+- Dependabot for uv, npm, Gradle and GitHub Actions, with a 10-day cooldown.
   Actions are pinned to commit SHAs.
 
 ## Releases
