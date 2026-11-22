@@ -34,6 +34,7 @@ import errno
 import json
 import os
 import re
+import socket
 import ssl
 import subprocess
 import sys
@@ -643,19 +644,74 @@ class Handler(BaseHTTPRequestHandler):
                 time.sleep(deployment.delay)
 
 
+def local_addresses() -> List[str]:
+    """The addresses a phone on this network reaches this machine at.
+
+    **Asked of the routing table**, by connecting a socket that sends
+    nothing: the answer is the address the machine would use to leave, which
+    is the one a phone on the same network uses to arrive.
+    """
+    try:
+        probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        try:
+            probe.connect(("8.8.8.8", 80))
+            return [probe.getsockname()[0]]
+        finally:
+            probe.close()
+    except OSError:
+        return []
+
+
+def covers(certificate_path: Path, names: List[str]) -> bool:
+    """Whether that certificate already carries every one of those names.
+
+    **A certificate that does not cover the address is worse than none**:
+    the phone would refuse the connection with a name it does not know,
+    and the reason would be hard to see. So it is made again.
+    """
+    decode = getattr(ssl, "_test_decode_cert", None)
+    if decode is None:
+        return False
+    try:
+        read = decode(str(certificate_path))
+    except Exception:
+        return False
+    present = set()
+    for kind, value in read.get("subjectAltName", ()):
+        if kind == "DNS":
+            present.add("DNS:" + value)
+        elif kind == "IP Address":
+            present.add("IP:" + value)
+    return all(name in present for name in names)
+
+
 def certificate(directory: Path, extra_sans: List[str]) -> Tuple[Path, Path]:
     """The certificate this deployment serves, made once.
 
     **Self-signed, and named after what it is for.** The device has to
     trust it, and the document that says how is
     `clients/android/docs/testing.md`.
+
+    **It carries every address this machine is reached at**: the loopback,
+    the emulator's name for this machine, and the address of this machine in
+    the network, which is the one a phone uses. A certificate that does not
+    cover one of them is made again, because a phone that is refused with a
+    name it does not know says nothing about why.
     """
     directory.mkdir(parents=True, exist_ok=True)
     certificate_path = directory / "fake-deployment.crt"
     key_path = directory / "fake-deployment.key"
-    if certificate_path.exists() and key_path.exists():
+    names = (
+        ["DNS:localhost", "IP:127.0.0.1", "IP:10.0.2.2"]
+        + ["IP:" + address for address in local_addresses()]
+        + list(extra_sans)
+    )
+    if (
+        certificate_path.exists()
+        and key_path.exists()
+        and covers(certificate_path, names)
+    ):
         return certificate_path, key_path
-    names = ["DNS:localhost", "IP:127.0.0.1", "IP:10.0.2.2"] + list(extra_sans)
     subprocess.run(
         [
             "openssl",
@@ -675,6 +731,17 @@ def certificate(directory: Path, extra_sans: List[str]) -> Tuple[Path, Path]:
             "/CN=robinauts fake deployment",
             "-addext",
             "subjectAltName=" + ",".join(names),
+            # **It is a certificate authority, and it says so.** The file is
+            # both what the server serves and what the device trusts, and a
+            # device that is asked to trust it as an authority refuses one
+            # that does not carry this: "basicConstraints" says it may sign
+            # certificates, and the key usage says what it is for.
+            "-addext",
+            "basicConstraints=critical,CA:TRUE",
+            "-addext",
+            "keyUsage=critical,digitalSignature,keyEncipherment,keyCertSign",
+            "-addext",
+            "extendedKeyUsage=serverAuth",
         ],
         check=True,
         stdout=subprocess.DEVNULL,
@@ -756,7 +823,13 @@ def main() -> int:
     context.load_cert_chain(certificate_path, key_path)
     server.socket = context.wrap_socket(server.socket, server_side=True)
 
-    address = arguments.address or "10.0.2.2"
+    # **The address the phone uses is the one in the network**, and the
+    # emulator's name for this machine is the one an emulator uses. Both are
+    # in the certificate, and both are said, because which one is wanted
+    # depends on who is asking.
+    network = local_addresses()
+    emulator_address = "10.0.2.2"
+    address = arguments.address or (network[0] if network else emulator_address)
     # The port the server bound, which is not the one that was asked for when
     # that was zero: the port is said on a line of its own, so that a test
     # that started this with `--port 0` knows where to talk to it.
@@ -764,7 +837,10 @@ def main() -> int:
     pairing = "https://%s:%d/#/link?v=1&c=%s" % (address, port, arguments.code)
     (directory / "pairing.txt").write_text(pairing + "\n", encoding="utf-8")
 
-    print("The fake deployment is answering on https://%s:%d" % (address, port))
+    print("The fake deployment is answering on port %d." % port)
+    print("An emulator reaches it at: https://%s:%d" % (emulator_address, port))
+    if network:
+        print("A phone on this network reaches it at: https://%s:%d" % (network[0], port))
     print("The pairing code is: %s" % arguments.code)
     print("The QR carries: %s" % pairing)
     print("The certificate is: %s" % certificate_path)

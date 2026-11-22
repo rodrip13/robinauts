@@ -22,16 +22,27 @@ with its streaming, its re-attach, its cancel, its regenerate and its edit.
 
 It prints the pairing code and the URL the QR carries:
 
-    The fake deployment is answering on https://10.0.2.2:8443
+    The fake deployment is answering on port 8443.
+    An emulator reaches it at: https://10.0.2.2:8443
+    A phone on this network reaches it at: https://192.168.68.50:8443
     The pairing code is: fake-code
-    The QR carries: https://10.0.2.2:8443/#/link?v=1&c=fake-code
+    The QR carries: https://192.168.68.50:8443/#/link?v=1&c=fake-code
 
 `10.0.2.2` is the emulator's name for the machine the emulator runs on. On a
-real phone it is the machine's address in the network, and the certificate
-has to carry that address too (`--extra-san IP:192.168.1.20`).
+real phone it is the machine's address in the network, which the script asks
+of the routing table and puts in the QR. `--address` says another one, for
+the case where the phone cannot arrive at that address.
 
 **It serves HTTPS, because the client speaks nothing else.** The
-certificate is its own and is written once, beside the script, in `tls/`.
+certificate is its own and is written once, beside the script, in `tls/`. It
+carries every address the machine is reached at: `localhost`, `127.0.0.1`,
+`10.0.2.2` and the address in the network, and it is made again when it does
+not cover one of them. It is a certificate authority as well — it is the file
+the device is asked to trust — and it says so, because a device refuses to
+trust an authority that does not say it is one.
+
+A phone that is on another network does not arrive at that address at all.
+The section below, on the tunnel, is the way to it.
 
 ### The options that matter
 
@@ -50,6 +61,30 @@ cuts it, and the client picks the stream up again from the last position it
 saw (`docs/specs/wire.md`).
 
     python3 clients/android/tools/fake_deployment.py --drop-after 4
+
+### A phone that is on another network: the tunnel over USB
+
+**A phone reaches this machine only when the network lets it.** A phone on
+the same Wi-Fi arrives at the address in the network; a phone on another
+network — a different router, a phone on cellular data, a phone behind a
+guest network — does not, and no certificate makes it arrive.
+
+The tunnel over USB is the way that does not depend on the network:
+
+    "$ANDROID_SDK_ROOT/platform-tools/adb" reverse tcp:8443 tcp:8443
+
+**What it does is turn the phone's own `127.0.0.1:8443` into this machine's
+`8443`**, over the cable that already connects the two. The phone is then
+talking to the deployment as if the deployment were on the phone, and the
+certificate covers `127.0.0.1` already.
+
+The address the phone is given is then:
+
+    address: https://127.0.0.1:8443
+
+The tunnel lasts as long as the cable and the `adb` connection do. `adb
+reverse --list` says whether it is there, and `adb reverse --remove tcp:8443`
+takes it away.
 
 ### The routes it answers
 
@@ -81,11 +116,23 @@ development deployment be reached on a device that cannot be rooted. The
 traffic is never in the clear, in either build.
 
 Install the certificate as a user certificate: push it to the device and
-install it from *Settings → Security → Encryption & credentials → Install a
-certificate → CA certificate*.
+install it from the settings of the device.
 
     "$ANDROID_SDK_ROOT/platform-tools/adb" push \
         clients/android/tools/tls/fake-deployment.crt /sdcard/Download/
+
+On a Samsung (One UI): *Settings → Security and privacy → More security
+settings → Credential storage → Install from storage → CA certificate*. The
+screen lock is asked for, and the certificate is added to the credentials of
+the user.
+
+On a device with the stock interface (AOSP, Pixel): *Settings → Security →
+Encryption & credentials → Install a certificate → CA certificate*.
+
+**The shortcut `adb shell am start -a android.credentials.INSTALL` does not
+work for this.** It opens the picker of the certificates, but it refuses an
+authority with "this CA certificate must be installed in Settings", which is
+what the settings screen is for.
 
 Then install the debug build, which is the one that reads it:
 
@@ -125,6 +172,10 @@ that is the way into the chat in thirty seconds:
 
     address: https://10.0.2.2:8443
     code:    fake-code
+
+**On a phone reached through the tunnel, the address is
+`https://127.0.0.1:8443`** — the loopback of the phone, which the tunnel
+forwards to this machine.
 
 Everything after the pairing — the list, the chat, the streaming, the
 re-attach, the cancel, the edit, the regeneration — is the same whether the
@@ -185,6 +236,9 @@ conversations when it is.
 |---|---|---|
 | `The port 8443 is already in use.` | another copy of this is still running, or something else is on that port | `ps aux \| grep fake_deployment` says which; stop it, or answer `--port 8444` |
 | `The device has to trust it` and the app says the connection is refused | the certificate of the deployment is not in the store of the device | the section above, on trusting the certificate |
+| the app says the certificate is not trusted, and the certificate is installed | the app is the release build, which reads the system store and not the one of the user | install the debug build (`./gradlew :app:installDebug`) |
+| the app cannot reach the deployment, and `curl` from the phone cannot either | the phone is on another network than the machine | the section above, on the tunnel (`adb reverse tcp:8443 tcp:8443`), and the address `https://127.0.0.1:8443` |
+| the phone asks for the screen lock and nothing happens | installing an authority needs the credential of the user | type the PIN, the pattern or the password on the phone |
 | the app opens the pairing screen and the code is refused | the code is not the one the deployment was started with | the deployment prints the code it accepts |
 | the app pairs and the list is empty | the deployment has no conversation | the fake deployment seeds one; ask it something |
 
