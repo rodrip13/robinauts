@@ -30,6 +30,7 @@ device has to trust: the client speaks HTTPS and nothing else
 from __future__ import annotations
 
 import argparse
+import errno
 import json
 import os
 import re
@@ -683,6 +684,13 @@ def certificate(directory: Path, extra_sans: List[str]) -> Tuple[Path, Path]:
 
 
 def main() -> int:
+    # **Said as it happens, and not when the buffer fills.** The output of
+    # this is often read from a file, and a line that sits in a buffer is a
+    # line nobody sees.
+    try:
+        sys.stdout.reconfigure(line_buffering=True)
+    except AttributeError:
+        pass
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--port",
@@ -733,7 +741,17 @@ def main() -> int:
         drop_after=arguments.drop_after,
     )
     handler = type("BoundHandler", (Handler,), {"deployment": deployment})
-    server = ThreadingHTTPServer(("0.0.0.0", arguments.port), handler)
+    try:
+        server = ThreadingHTTPServer(("0.0.0.0", arguments.port), handler)
+    except OSError as error:
+        if error.errno != errno.EADDRINUSE:
+            raise
+        # **A port that is taken is a thing to say, not a traceback.** The
+        # usual reason is another copy of this still running.
+        print("The port %d is already in use." % arguments.port)
+        print("Another copy of this may still be running; `ps` says which.")
+        print("Another port is another answer: --port 8444")
+        return 1
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.load_cert_chain(certificate_path, key_path)
     server.socket = context.wrap_socket(server.socket, server_side=True)

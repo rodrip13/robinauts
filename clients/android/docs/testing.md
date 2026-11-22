@@ -179,6 +179,15 @@ conversations when it is.
 - the errors: a conversation that is not there, a code that is refused, a
   deployment that does not answer.
 
+## When something goes wrong
+
+| what you see | why | what to do |
+|---|---|---|
+| `The port 8443 is already in use.` | another copy of this is still running, or something else is on that port | `ps aux \| grep fake_deployment` says which; stop it, or answer `--port 8444` |
+| `The device has to trust it` and the app says the connection is refused | the certificate of the deployment is not in the store of the device | the section above, on trusting the certificate |
+| the app opens the pairing screen and the code is refused | the code is not the one the deployment was started with | the deployment prints the code it accepts |
+| the app pairs and the list is empty | the deployment has no conversation | the fake deployment seeds one; ask it something |
+
 ## The tests of the client
 
     cd clients/android
