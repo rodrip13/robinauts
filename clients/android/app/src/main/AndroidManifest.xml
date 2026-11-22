@@ -5,7 +5,19 @@
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!--
+        The camera, and only for the pairing code. It is asked for when the
+        pairing screen is opened and not before, and a phone without one can
+        still pair by writing the code down
+        (clients/android/AGENTS.md).
+    -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+
     <application
+        android:name=".RobinautsApplication"
         android:allowBackup="false"
         android:label="@string/app_name"
         android:supportsRtl="true"
