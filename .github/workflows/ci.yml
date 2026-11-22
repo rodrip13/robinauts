@@ -253,6 +253,42 @@ jobs:
             "platforms;android-36" "build-tools;36.0.0" > /dev/null
       - run: scripts/check-android.sh
 
+  android-instrumented:
+    name: the client, on a phone
+    needs: [scope, android]
+    # After the build: a run that does not compile says nothing about the
+    # tests, and the emulator is the slowest thing here.
+    if: ${{ !cancelled() && (needs.scope.outputs.android != 'false' || needs.scope.outputs.contract != 'false' || needs.scope.outputs.repo != 'false') && needs.android.result == 'success' }}
+    runs-on: ubuntu-latest
+    # An emulator, an image and a phone: this job is not fast.
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      # The same platform and build-tools the build compiles against, plus
+      # the emulator and the image of the phone the tests run on
+      # (clients/android/app/build.gradle.kts).
+      - name: provision the Android SDK
+        run: |
+          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-36" "build-tools;36.0.0" \
+            "emulator" "system-images;android-34;aosp;x86_64" > /dev/null
+      # The emulator is a virtual machine, and a virtual machine needs the
+      # processor's own. The runners have it; this is who is allowed to use
+      # it.
+      - name: give the runner the device
+        run: |
+          sudo usermod -aG kvm "$USER"
+          sudo chown "$USER" /dev/kvm
+          ls -l /dev/kvm
+      - run: scripts/check-android-instrumented.sh
+
   extra-workers:
     name: the extra workers
     needs: [scope]

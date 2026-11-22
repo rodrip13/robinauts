@@ -2,10 +2,10 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright The Robinauts Authors
 #
-# Build the Android client (clients/android). Needs a JDK and the Android SDK;
-# the wrapper pins Gradle. CI installs the SDK and sets ANDROID_HOME; locally,
-# Android Studio writes clients/android/local.properties. Further arguments are
-# passed on to Gradle.
+# Build the Android client (clients/android) and run its unit tests. Needs a
+# JDK and the Android SDK; the wrapper pins Gradle. CI installs the SDK and
+# sets ANDROID_HOME; locally, Android Studio writes
+# clients/android/local.properties. Further arguments are passed on to Gradle.
 set -eu
 
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
@@ -20,4 +20,12 @@ if [ -z "${ANDROID_HOME:-}" ] && [ -z "${ANDROID_SDK_ROOT:-}" ] && [ ! -f local.
     exit 1
 fi
 
-./gradlew --no-daemon :app:assembleDebug :app:assembleRelease "$@"
+# The two builds and the unit tests. The unit tests run on the JVM and need
+# no phone: the core is the rules and the rules are the same on every machine
+# (clients/android/AGENTS.md). The instrumented ones are a job of their own
+# (scripts/check-android-instrumented.sh).
+./gradlew --no-daemon \
+    :app:assembleDebug \
+    :app:assembleRelease \
+    :app:testDebugUnitTest \
+    "$@"

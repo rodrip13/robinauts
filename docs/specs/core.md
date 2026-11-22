@@ -224,6 +224,7 @@ hard, the decision is taken with them in mind.
 | [agent-engines.md](agent-engines.md) | the agent engines: their contract, the turn, the sessions |
 | [wire.md](wire.md) | the UI-to-backend protocol |
 | [frontend.md](frontend.md) | the interface, build, supply chain, packaging |
+| [mobile.md](mobile.md) | the Android client: pairing, the conversations, the chat |
 | [operations.md](operations.md) | deployment, configuration, limits, usage (planned) |
 | [open-source.md](open-source.md) | licence, contributions, dependency policy, checks |
 | [../architecture/data-model.md](../architecture/data-model.md) | the stored records, the message tree, how a message is written |

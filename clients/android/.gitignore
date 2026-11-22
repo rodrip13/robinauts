@@ -10,3 +10,7 @@ local.properties
 captures/
 .externalNativeBuild/
 .cxx/
+
+# The signing material: a keystore never enters the repository.
+*.jks
+*.keystore
