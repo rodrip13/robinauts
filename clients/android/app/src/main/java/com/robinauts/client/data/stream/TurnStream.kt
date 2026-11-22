@@ -16,10 +16,12 @@ import com.robinauts.client.data.http.StreamResponse
 import com.robinauts.client.domain.Numbered
 import com.robinauts.client.domain.TurnRequest
 import com.robinauts.client.domain.TurnUpdate
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.CharBuffer
@@ -67,6 +69,10 @@ data class RetryPolicy(
  * so everything that can be refused — a conversation already answering, a
  * body that is neither shape of a turn, a run that is not there — arrives as
  * an [ApiError] from the call that opened the stream.
+ *
+ * **The stream is read off the main thread.** The calls it makes are
+ * blocking ones, and the platform refuses a socket that is opened on the
+ * main thread of the app: the answer would be a crash, not an answer.
  */
 class TurnStream(
     private val http: HttpPort,
@@ -81,18 +87,19 @@ class TurnStream(
                 "text" to JsonString(text),
             ),
         )
-        return stream("/robinauts/api/turns", body)
+        return stream("/robinauts/api/turns", body).flowOn(Dispatchers.IO)
     }
 
     /** The stream of a turn in a conversation that exists. */
     fun continueTurn(conversationId: String, turn: TurnRequest): Flow<TurnUpdate> =
         stream("/robinauts/api/conversations/$conversationId/turns", turn.body())
+            .flowOn(Dispatchers.IO)
 
     /** The stream of a turn that is already going, from a position. */
     fun attach(conversationId: String, runId: String, after: Int): Flow<TurnUpdate> = flow {
         emit(TurnUpdate.Started(runId, conversationId))
         emitAll(follow(conversationId, runId, after, null))
-    }
+    }.flowOn(Dispatchers.IO)
 
     /** A turn that begins: the response is the stream of the turn it began. */
     private fun stream(path: String, body: JsonObject): Flow<TurnUpdate> = flow {

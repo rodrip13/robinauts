@@ -129,6 +129,24 @@ class TurnStreamTest {
         }
     }
 
+    @Test
+    fun `the stream is read off the thread that asked for it`() = runTest {
+        http.answers[turnsPath] = FakeHttp.Answer.Stream(
+            headers = headers(),
+            chunks = listOf("data: {\"type\":\"RUN_FINISHED\",\"runId\":\"$runId\"}\n\n"),
+        )
+        val caller = Thread.currentThread().name
+        stream().start("agent", "hello").toList()
+
+        // **The platform refuses a socket opened on the main thread of the
+        // app**, and the app asks for a turn from its own thread. So the call
+        // has to be made somewhere else: the phone would crash otherwise.
+        assertTrue(http.threads.isNotEmpty())
+        assertTrue(
+            "the stream was read on the thread that asked for it: ${http.threads}",
+            http.threads.none { it == caller },
+        )    }
+
     /** The headers every stream of ours carries. */
     private fun headers(): Map<String, String> = mapOf(
         RUN_ID_HEADER to runId,

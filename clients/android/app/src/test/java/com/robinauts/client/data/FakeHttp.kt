@@ -53,6 +53,15 @@ class FakeHttp : HttpPort {
     /** The requests that were made, in order. */
     val requests = mutableListOf<Request>()
 
+    /**
+     * The thread each request was made on.
+     *
+     * **What the platform refuses is a socket opened on the main thread**,
+     * and a test that does not say which thread it was on cannot tell that
+     * the stream moved off it.
+     */
+    val threads = mutableListOf<String>()
+
     /** What each path answers; the last one answers every path. */
     val answers = mutableMapOf<String, Answer>()
 
@@ -62,6 +71,7 @@ class FakeHttp : HttpPort {
     override fun get(path: String, headers: Map<String, String>): HttpResponse {
         val request = Request("GET", path, null, headers)
         requests += request
+        threads += Thread.currentThread().name
         val answer = answerOf(path)
         return when (answer) {
             is Answer.Whole -> HttpResponse(answer.status, answer.body, emptyMap())
@@ -77,6 +87,7 @@ class FakeHttp : HttpPort {
     ): HttpResponse {
         val request = Request("POST", path, body, headers)
         requests += request
+        threads += Thread.currentThread().name
         val answer = answerOf(path)
         return when (answer) {
             is Answer.Whole -> HttpResponse(answer.status, answer.body, emptyMap())
@@ -88,6 +99,7 @@ class FakeHttp : HttpPort {
     override fun openStream(path: String, headers: Map<String, String>): StreamResponse {
         val request = Request("GET", path, null, headers)
         requests += request
+        threads += Thread.currentThread().name
         val answer = answerOf(path)
         return when (answer) {
             is Answer.Stream -> StreamResponse(
@@ -111,6 +123,7 @@ class FakeHttp : HttpPort {
     ): StreamResponse {
         val request = Request("POST", path, body, headers)
         requests += request
+        threads += Thread.currentThread().name
         val answer = answerOf(path)
         return when (answer) {
             is Answer.Stream -> StreamResponse(
