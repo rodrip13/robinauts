@@ -668,20 +668,48 @@ def covers(certificate_path: Path, names: List[str]) -> bool:
     **A certificate that does not cover the address is worse than none**:
     the phone would refuse the connection with a name it does not know,
     and the reason would be hard to see. So it is made again.
+
+    **A certificate that is made again for no reason is worse than that**:
+    the device trusts one certificate, and a new one is one it does not
+    trust. The names are read with `openssl`, which is here anyway, and
+    not with a private function of the interpreter, which is not always
+    there.
     """
-    decode = getattr(ssl, "_test_decode_cert", None)
-    if decode is None:
-        return False
-    try:
-        read = decode(str(certificate_path))
-    except Exception:
+    read = subprocess.run(
+        [
+            "openssl",
+            "x509",
+            "-in",
+            str(certificate_path),
+            "-noout",
+            "-text",
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    if read.returncode != 0:
         return False
     present = set()
-    for kind, value in read.get("subjectAltName", ()):
-        if kind == "DNS":
-            present.add("DNS:" + value)
-        elif kind == "IP Address":
-            present.add("IP:" + value)
+    lines = read.stdout.splitlines()
+    for index, line in enumerate(lines):
+        if "Subject Alternative Name" not in line:
+            continue
+        # **The names are on the line below the heading**, and on some
+        # versions on the same line as it. Both are read.
+        pieces = line.split(":", 1)[1].split(",") if ":" in line else []
+        if index + 1 < len(lines):
+            pieces += lines[index + 1].split(",")
+        for piece in pieces:
+            piece = piece.strip()
+            if ":" not in piece:
+                continue
+            kind, value = piece.split(":", 1)
+            value = value.strip()
+            if kind == "DNS":
+                present.add("DNS:" + value)
+            elif kind == "IP Address":
+                present.add("IP:" + value)
     return all(name in present for name in names)
 
 

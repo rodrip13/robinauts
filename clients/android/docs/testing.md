@@ -41,6 +41,10 @@ not cover one of them. It is a certificate authority as well — it is the file
 the device is asked to trust — and it says so, because a device refuses to
 trust an authority that does not say it is one.
 
+**The certificate is the same one from one run to the next.** The device
+trusts one certificate, and a new one is one it does not trust: the file is
+made again only when it stops covering an address.
+
 A phone that is on another network does not arrive at that address at all.
 The section below, on the tunnel, is the way to it.
 
@@ -236,6 +240,7 @@ conversations when it is.
 |---|---|---|
 | `The port 8443 is already in use.` | another copy of this is still running, or something else is on that port | `ps aux \| grep fake_deployment` says which; stop it, or answer `--port 8444` |
 | `The device has to trust it` and the app says the connection is refused | the certificate of the deployment is not in the store of the device | the section above, on trusting the certificate |
+| the app says the request did not arrive, and the deployment says nothing | the socket was refused before it was opened: the build asks for no permission for the network, or the address is not reachable | the build asks for `INTERNET`; `adb shell curl` from the phone says whether the address answers |
 | the app says the certificate is not trusted, and the certificate is installed | the app is the release build, which reads the system store and not the one of the user | install the debug build (`./gradlew :app:installDebug`) |
 | the app cannot reach the deployment, and `curl` from the phone cannot either | the phone is on another network than the machine | the section above, on the tunnel (`adb reverse tcp:8443 tcp:8443`), and the address `https://127.0.0.1:8443` |
 | the phone asks for the screen lock and nothing happens | installing an authority needs the credential of the user | type the PIN, the pattern or the password on the phone |
