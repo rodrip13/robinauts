@@ -421,6 +421,20 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt: str, *args: Any) -> None:
         sys.stderr.write("  %s\n" % (fmt % args))
 
+    def handle_error(self, request: Any, client_address: Any) -> None:
+        """A phone that hangs up is not a fault.
+
+        **The client closes the stream when it has what it needs** — a new
+        conversation opens the conversation again — and the server writing to
+        a closed socket is the ordinary end of a stream. The traceback of
+        the platform is not said here: it would be noise about something
+        that is not wrong.
+        """
+        kind = sys.exc_info()[0]
+        if kind is not None and issubclass(kind, (BrokenPipeError, ConnectionResetError)):
+            return
+        super().handle_error(request, client_address)
+
     def send_json(self, status: int, payload: Any) -> None:
         """That payload, as the API writes it."""
         body = json.dumps(payload).encode("utf-8")
@@ -462,15 +476,26 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.close_connection = True
 
-    def write_event(self, position: int, event: Dict[str, Any]) -> None:
-        """One block of the stream."""
+    def write_event(self, position: int, event: Dict[str, Any]) -> bool:
+        """One block of the stream.
+
+        **Whether it was written.** A phone that hangs up mid-stream is the
+        ordinary end of a stream and not a fault: the client opens the
+        conversation again and stops reading the stream it had, and the
+        server writing to a closed socket is what that looks like from
+        here.
+        """
         block = "id: %d\nevent: %s\ndata: %s\n\n" % (
             position,
             event["type"],
             json.dumps(event),
         )
-        self.wfile.write(block.encode("utf-8"))
-        self.wfile.flush()
+        try:
+            self.wfile.write(block.encode("utf-8"))
+            self.wfile.flush()
+        except (BrokenPipeError, ConnectionResetError):
+            return False
+        return True
 
     # -- the routes --------------------------------------------------------
 
@@ -639,7 +664,10 @@ class Handler(BaseHTTPRequestHandler):
                 deployment.dropped.add(run_id)
                 self.close_connection = True
                 return
-            self.write_event(position, event)
+            if not self.write_event(position, event):
+                # The phone is gone: the stream ends here, quietly.
+                self.close_connection = True
+                return
             if deployment.delay > 0:
                 time.sleep(deployment.delay)
 
