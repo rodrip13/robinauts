@@ -80,6 +80,18 @@ SPDX-FileCopyrightText = [
 ]
 SPDX-License-Identifier = "ISC AND MIT"
 
+# The Android client's own rules for coding agents, the same way the frontend's
+# are listed above: a document, with no comment syntax to carry a header in.
+# `clients/android/CLAUDE.md` is a symbolic link to it, as every other
+# CLAUDE.md in the tree is to its AGENTS.md, so this one path covers both.
+[[annotations]]
+path = [
+    "clients/android/AGENTS.md",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "The Robinauts Authors"
+SPDX-License-Identifier = "Apache-2.0"
+
 # The Gradle wrapper carried with the Android client (clients/android), so the
 # client builds against a pinned Gradle without a separate install. The jar is
 # a binary, and the properties file is written by Gradle's own `wrapper` task;

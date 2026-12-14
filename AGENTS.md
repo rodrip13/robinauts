@@ -11,4 +11,5 @@ Before you add, move or change a test, read
 It decides which directory under `backend/tests/` a test belongs in.
 
 Work under `frontend/` has its own rules in
-[frontend/AGENTS.md](frontend/AGENTS.md).
+[frontend/AGENTS.md](frontend/AGENTS.md), and work under `clients/android/`
+has its own in [clients/android/AGENTS.md](clients/android/AGENTS.md).
