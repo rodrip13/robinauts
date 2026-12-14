@@ -74,7 +74,10 @@ Do:
   arguments and results, are text a model wrote and text an attacker
   influenced: they are drawn as text, never interpreted and never fetched.
 - ask for the permissions a feature needs and no other. The manifest declares
-  none today.
+  two, and both are there for a feature: the network, to reach the
+  deployment, and the camera, to read the pairing code. The camera is asked
+  for when the pairing screen opens, and a phone without one still pairs by
+  writing the code down.
 - write the tests where they belong: `app/src/test/` for the unit tests and
   `app/src/androidTest/` for the instrumented ones, and hold them to
   [../../docs/testing/testing-strategy.md](../../docs/testing/testing-strategy.md):
