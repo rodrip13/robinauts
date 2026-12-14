@@ -24,9 +24,9 @@ It prints the pairing code and the URL the QR carries:
 
     The fake deployment is answering on port 8443.
     An emulator reaches it at: https://10.0.2.2:8443
-    A phone on this network reaches it at: https://192.168.68.50:8443
+    A phone on this network reaches it at: https://192.168.1.20:8443
     The pairing code is: fake-code
-    The QR carries: https://192.168.68.50:8443/#/link?v=1&c=fake-code
+    The QR carries: https://192.168.1.20:8443/#/link?v=1&c=fake-code
 
 `10.0.2.2` is the emulator's name for the machine the emulator runs on. On a
 real phone it is the machine's address in the network, which the script asks
