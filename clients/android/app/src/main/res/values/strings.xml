@@ -5,4 +5,70 @@
 -->
 <resources>
     <string name="app_name">Robinauts</string>
+
+    <!-- The actions. -->
+    <string name="action_back">Back</string>
+    <string name="action_send">Send</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_refresh">Answer again</string>
+    <string name="action_retry">Try again</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_close">Close</string>
+    <string name="action_new_conversation">New conversation</string>
+    <string name="action_unpair">Unpair this phone</string>
+    <string name="action_pair">Pair</string>
+    <string name="action_retry_read">Try again</string>
+
+    <!-- The list of conversations. -->
+    <string name="conversations_title">Conversations</string>
+    <string name="conversations_empty">No conversations yet.</string>
+    <string name="conversations_empty_hint">Ask something and it shows up here.</string>
+    <string name="conversations_loading">Loading…</string>
+    <string name="conversations_running">Answering</string>
+
+    <!-- The chat. -->
+    <string name="chat_title_new">New conversation</string>
+    <string name="chat_empty">Ask something to begin.</string>
+    <string name="chat_choose_agent">Choose an agent</string>
+    <string name="chat_no_agent">This deployment offers no agent to talk to.</string>
+    <string name="chat_you">You</string>
+    <string name="chat_assistant">Assistant</string>
+    <string name="chat_thinking">Thinking</string>
+    <string name="chat_tool_call">Tool call: %1$s</string>
+    <string name="chat_tool_arguments">Arguments</string>
+    <string name="chat_tool_result">Result</string>
+    <string name="chat_tool_failed">The tool failed</string>
+    <string name="chat_message_failed">This answer did not finish.</string>
+
+    <!-- The composer. -->
+    <string name="composer_hint">Message</string>
+    <string name="composer_hint_new">Ask something</string>
+    <string name="composer_edit_hint">Edit the question</string>
+    <string name="composer_edit_title">Editing the question</string>
+
+    <!-- Why something did not work. -->
+    <string name="failure_refused">The server refused: %1$s</string>
+    <string name="failure_not_connected">This phone is not paired.</string>
+    <string name="failure_stream_lost">The connection to the answer was lost.</string>
+    <string name="failure_stream_overflow">The answer was too long to read in one piece.</string>
+    <string name="failure_network">The request did not arrive.</string>
+
+    <!-- What is said to the person. -->
+    <string name="notice_one_at_a_time">Wait for the answer to finish before sending another.</string>
+    <string name="notice_stop_did_not_arrive">The stop did not arrive; the answer is still coming.</string>
+
+    <!-- Pairing. -->
+    <string name="pairing_title">Pair this phone</string>
+    <string name="pairing_intro">Scan the QR code the web interface shows.</string>
+    <string name="pairing_permission">The camera is needed to read the QR code.</string>
+    <string name="pairing_permission_ask">Allow the camera</string>
+    <string name="pairing_code">Code: %1$s</string>
+    <string name="pairing_working">Pairing…</string>
+    <string name="pairing_failed">The pairing did not work: %1$s</string>
+    <string name="pairing_manual">Enter the code instead</string>
+    <string name="pairing_code_hint">Pairing code</string>
+    <string name="pairing_address_hint">Address of the deployment</string>
+    <string name="pairing_unpaired">This phone is not paired.</string>
+    <string name="pairing_paired">Paired with %1$s</string>
 </resources>

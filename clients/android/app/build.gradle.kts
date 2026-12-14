@@ -17,6 +17,14 @@ android {
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 1
         versionName = "0.1.0"
+
+        // The runner that finds the instrumented tests.
+        //
+        // **Without this, the platform's own runner is used**, and it finds
+        // no test at all: the run reports zero tests and passes. The tests
+        // here are JUnit4 with the Android runner, and the runner that runs
+        // them is the one that knows about them.
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
@@ -38,6 +46,23 @@ android {
         compose = true
     }
 
+    // The phone the instrumented tests run on.
+    //
+    // **A device of its own, not the machine's.** The image is downloaded by
+    // the SDK manager and started by Gradle, so a run says the same thing on
+    // a laptop and on CI. The instrumented tests need a real phone: the
+    // Keystore, the camera and the Compose runtime are not on a JVM.
+    testOptions {
+        managedDevices {
+            localDevices {
+                create("pixel2api34") {
+                    device = "Pixel 2"
+                    apiLevel = 34
+                    systemImageSource = "aosp"
+                }
+            }
+        }
+    }
 }
 
 // The Kotlin compiler's own options, in the DSL Kotlin 2.3 asks for.

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SPDX-License-Identifier: Apache-2.0
+    Copyright The Robinauts Authors
+-->
+<resources>
+    <string name="app_name">Robinauts</string>
+
+    <!-- The actions. -->
+    <string name="action_back">Atrás</string>
+    <string name="action_send">Enviar</string>
+    <string name="action_stop">Parar</string>
+    <string name="action_refresh">Responder otra vez</string>
+    <string name="action_retry">Intentar otra vez</string>
+    <string name="action_edit">Editar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_close">Cerrar</string>
+    <string name="action_new_conversation">Conversación nueva</string>
+    <string name="action_unpair">Desvincular este teléfono</string>
+    <string name="action_pair">Vincular</string>
+    <string name="action_retry_read">Intentar otra vez</string>
+
+    <!-- The list of conversations. -->
+    <string name="conversations_title">Conversaciones</string>
+    <string name="conversations_empty">Todavía no hay conversaciones.</string>
+    <string name="conversations_empty_hint">Pregunta algo y aparecerá aquí.</string>
+    <string name="conversations_loading">Cargando…</string>
+    <string name="conversations_running">Respondiendo</string>
+
+    <!-- The chat. -->
+    <string name="chat_title_new">Conversación nueva</string>
+    <string name="chat_empty">Pregunta algo para empezar.</string>
+    <string name="chat_choose_agent">Elige un agente</string>
+    <string name="chat_no_agent">Este despliegue no ofrece ningún agente con quien hablar.</string>
+    <string name="chat_you">Tú</string>
+    <string name="chat_assistant">Asistente</string>
+    <string name="chat_thinking">Pensando</string>
+    <string name="chat_tool_call">Llamada a una herramienta: %1$s</string>
+    <string name="chat_tool_arguments">Argumentos</string>
+    <string name="chat_tool_result">Resultado</string>
+    <string name="chat_tool_failed">La herramienta falló</string>
+    <string name="chat_message_failed">Esta respuesta no terminó.</string>
+
+    <!-- The composer. -->
+    <string name="composer_hint">Mensaje</string>
+    <string name="composer_hint_new">Pregunta algo</string>
+    <string name="composer_edit_hint">Edita la pregunta</string>
+    <string name="composer_edit_title">Editando la pregunta</string>
+
+    <!-- Why something did not work. -->
+    <string name="failure_refused">El servidor lo rechazó: %1$s</string>
+    <string name="failure_not_connected">Este teléfono no está vinculado.</string>
+    <string name="failure_stream_lost">Se perdió la conexión con la respuesta.</string>
+    <string name="failure_stream_overflow">La respuesta era demasiado larga para leerla de una vez.</string>
+    <string name="failure_network">La petición no llegó.</string>
+
+    <!-- What is said to the person. -->
+    <string name="notice_one_at_a_time">Espera a que termine la respuesta antes de enviar otra.</string>
+    <string name="notice_stop_did_not_arrive">La parada no llegó; la respuesta sigue llegando.</string>
+
+    <!-- Pairing. -->
+    <string name="pairing_title">Vincula este teléfono</string>
+    <string name="pairing_intro">Escanea el código QR que muestra la interfaz web.</string>
+    <string name="pairing_permission">Hace falta la cámara para leer el código QR.</string>
+    <string name="pairing_permission_ask">Permitir la cámara</string>
+    <string name="pairing_code">Código: %1$s</string>
+    <string name="pairing_working">Vinculando…</string>
+    <string name="pairing_failed">La vinculación no funcionó: %1$s</string>
+    <string name="pairing_manual">Escribe el código en su lugar</string>
+    <string name="pairing_code_hint">Código de vinculación</string>
+    <string name="pairing_address_hint">Dirección del despliegue</string>
+    <string name="pairing_unpaired">Este teléfono no está vinculado.</string>
+    <string name="pairing_paired">Vinculado con %1$s</string>
+</resources>

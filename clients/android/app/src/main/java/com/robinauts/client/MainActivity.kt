@@ -6,28 +6,20 @@ package com.robinauts.client
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 
+/**
+ * The one screen of the phone.
+ *
+ * It draws the app and nothing else: what is on it is decided by the
+ * container, which holds the session, and the session decides whether the
+ * pairing screen or the conversations are shown.
+ */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val container = (application as RobinautsApplication).container
         setContent {
-            Greeting()
+            RobinautsApp(container)
         }
-    }
-}
-
-@Composable
-private fun Greeting() {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center,
-    ) {
-        BasicText(text = "hello agent")
     }
 }
