@@ -42,6 +42,21 @@ updates:
     commit-message:
       prefix: "frontend"
 
+  # The Android client. The version catalogue pins every version and the
+  # lock files are committed, so an update is a diff somebody reads. Dependabot
+  # cannot write Gradle's locks: the pull request it opens regenerates them,
+  # with `./gradlew :app:assembleDebug :app:assembleRelease buildEnvironment
+  # --write-locks`, and the build is red until they are written.
+  - package-ecosystem: "gradle"
+    directory: "/clients/android"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 10
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "android"
+
   # The extra workers, each a uv project of its own (extra-workers/README.md).
   - package-ecosystem: "uv"
     directory: "/extra-workers/base-worker"
