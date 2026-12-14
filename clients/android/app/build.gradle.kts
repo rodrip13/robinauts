@@ -17,6 +17,14 @@ android {
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 1
         versionName = "0.1.0"
+
+        // The runner that finds the instrumented tests.
+        //
+        // **Without this, the platform's own runner is used**, and it finds
+        // no test at all: the run reports zero tests and passes. The tests
+        // here are JUnit4 with the Android runner, and the runner that runs
+        // them is the one that knows about them.
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
