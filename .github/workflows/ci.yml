@@ -243,6 +243,17 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      # What the build downloads, cached under the lockfiles that pin it. The
+      # job that runs the instrumented tests needs the same dependencies, and
+      # Maven Central says no when many runners ask for them at once.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('clients/android/**/gradle.lockfile') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
       # ubuntu-latest ships the Android command-line tools and sets
       # ANDROID_SDK_ROOT. Accept the licences and make sure the platform and
       # build-tools this build compiles against (SDK 36) are installed.
@@ -251,7 +262,23 @@ jobs:
           yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
           "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
             "platforms;android-36" "build-tools;36.0.0" > /dev/null
-      - run: scripts/check-android.sh
+      # The check is asked again when Maven Central is the one that said no:
+      # a rate limit is not a failure of the client, and it passes on the
+      # second attempt. Any other failure is a failure.
+      - name: the client, assembled
+        run: |
+          set -o pipefail
+          for attempt in 1 2 3; do
+              if scripts/check-android.sh 2>&1 | tee /tmp/check-android.log; then
+                  exit 0
+              fi
+              if ! grep -q "429" /tmp/check-android.log; then
+                  exit 1
+              fi
+              echo "Maven Central is rate limiting this runner; asking again in a minute." >&2
+              sleep 60
+          done
+          exit 1
 
   android-instrumented:
     name: the client, on a phone
@@ -270,6 +297,17 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      # What the build downloads, cached under the lockfiles that pin it. The
+      # job that assembled the client has downloaded it already, and Maven
+      # Central says no when many runners ask for the same artifact at once.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('clients/android/**/gradle.lockfile') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
       # The same platform and build-tools the build compiles against, plus
       # the emulator and the image of the phone the tests run on
       # (clients/android/app/build.gradle.kts). The AOSP image is published
@@ -293,7 +331,23 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           ls -l /dev/kvm
-      - run: scripts/check-android-instrumented.sh
+      # The check is asked again when Maven Central is the one that said no:
+      # a rate limit is not a failure of the client, and it passes on the
+      # second attempt. Any other failure is a failure.
+      - name: the client, on a phone
+        run: |
+          set -o pipefail
+          for attempt in 1 2 3; do
+              if scripts/check-android-instrumented.sh 2>&1 | tee /tmp/check-android.log; then
+                  exit 0
+              fi
+              if ! grep -q "429" /tmp/check-android.log; then
+                  exit 1
+              fi
+              echo "Maven Central is rate limiting this runner; asking again in a minute." >&2
+              sleep 60
+          done
+          exit 1
 
   extra-workers:
     name: the extra workers
