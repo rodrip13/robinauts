@@ -45,6 +45,14 @@ provider key**. The key is either in the environment or in `demo/.env`:
 it, because it holds a key. The whole of what the demo reads and does is in
 [demo/README.md](../demo/README.md).
 
+**Before the first start**, the interface's own dependencies have to be
+packed, because neorc and oneberth publish no node packages: the packages
+`@neorc/ui` and `@oneberth/ui` come from the neorc commit that
+`backend/pyproject.toml` pins, and `npm ci` refuses a tarball packed from
+another commit. One script does it, and it needs git, Node.js and npm:
+
+    scripts/ui-packages-from-source.sh
+
 **The demo is not a deployment.** It is oneberth's local mode: one person, on
 the loopback interface, no sign-in. What a deployment is, and what it needs,
 is in [deployment.md](deployment.md).
@@ -78,6 +86,9 @@ the interface's types are generated from it. After a change to the API:
     cd frontend
     npm ci
     npm run dev             # vite, on http://127.0.0.1:5173
+
+The two packages that come from neorc and oneberth have to be packed first
+(`scripts/ui-packages-from-source.sh`, in step 1), or `npm ci` refuses them.
 
 The dev server forwards `/robinauts`, `/neorc`, `/auth` and `/health` to a
 backend on `http://127.0.0.1:8000`, so the backend of step 2 has to be
