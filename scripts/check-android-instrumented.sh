@@ -25,3 +25,18 @@ fi
 # (app/build.gradle.kts). Gradle downloads the image if it is not there and
 # starts the device.
 ./gradlew --no-daemon :app:pixel2api34DebugAndroidTest "$@"
+
+# A run that found no test says nothing about the client, and it passes: the
+# report is written by the run itself, so it is what says whether a test
+# ran. Without this, a build that forgets the runner is green and empty.
+report=$(find app/build/outputs/androidTest-results -name 'TEST-*.xml' | head -1)
+if [ -z "$report" ]; then
+    printf 'No instrumented test ran: no report was written.\n' >&2
+    exit 1
+fi
+tests=$(sed -n 's/.*<testsuite[^>]* tests="\([0-9]*\)".*/\1/p' "$report" | head -1)
+if [ "${tests:-0}" -eq 0 ]; then
+    printf 'No instrumented test ran: %s holds none.\n' "$report" >&2
+    exit 1
+fi
+printf 'The phone ran %s instrumented tests.\n' "$tests"
