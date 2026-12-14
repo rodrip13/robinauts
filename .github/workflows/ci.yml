@@ -272,20 +272,26 @@ jobs:
           java-version: "17"
       # The same platform and build-tools the build compiles against, plus
       # the emulator and the image of the phone the tests run on
-      # (clients/android/app/build.gradle.kts).
+      # (clients/android/app/build.gradle.kts). The AOSP image is published
+      # under the tag "default"; there is no package called "aosp" to
+      # install, and asking for one stops the job before it starts.
       - name: provision the Android SDK
         run: |
           yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
           "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
             "platforms;android-36" "build-tools;36.0.0" \
-            "emulator" "system-images;android-34;aosp;x86_64" > /dev/null
+            "emulator" "system-images;android-34;default;x86_64" > /dev/null
       # The emulator is a virtual machine, and a virtual machine needs the
-      # processor's own. The runners have it; this is who is allowed to use
-      # it.
+      # processor's own: /dev/kvm, which belongs to root and to the kvm
+      # group. Joining the group is not enough, because the job is already
+      # running and will not pick the new group up; the rule gives the node
+      # to whoever asks for it.
       - name: give the runner the device
         run: |
-          sudo usermod -aG kvm "$USER"
-          sudo chown "$USER" /dev/kvm
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
           ls -l /dev/kvm
       - run: scripts/check-android-instrumented.sh
 
