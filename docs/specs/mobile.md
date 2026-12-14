@@ -126,3 +126,8 @@ with the locks committed beside it.
   (`scripts/check-android-instrumented.sh`).
 - **A licence gate** over what the APK carries: the runtime classpaths and
   nothing else ([../../DEPENDENCIES.md](../../DEPENDENCIES.md)).
+
+**And a fake deployment**, so that the client can be exercised without one:
+`clients/android/tools/fake_deployment.py` speaks the wire the client speaks,
+and `clients/android/docs/testing.md` says how to reach it — the pairing, the
+certificate and the QR.

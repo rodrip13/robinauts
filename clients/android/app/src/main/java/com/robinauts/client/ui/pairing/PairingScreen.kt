@@ -58,6 +58,11 @@ fun PairingScreen(
                 style = MaterialTheme.typography.bodyLarge,
             )
             QrScanner(onCode = onScanned)
+            Text(
+                text = stringResource(R.string.pairing_manual),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             OutlinedTextField(
                 value = state.baseUrl,
                 onValueChange = onBaseUrlChange,

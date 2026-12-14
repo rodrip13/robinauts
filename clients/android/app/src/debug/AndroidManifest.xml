@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SPDX-License-Identifier: Apache-2.0
+    Copyright The Robinauts Authors
+-->
+<!--
+    The debug build, and only the debug build.
+
+    It trusts the certificates a person installed as well as the ones the
+    system carries, so that a development deployment can be reached on a
+    device that cannot be rooted. The release build has no configuration of
+    its own, and trusts what the platform trusts.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:networkSecurityConfig="@xml/network_security_config" />
+</manifest>

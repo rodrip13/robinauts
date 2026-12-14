@@ -32,6 +32,13 @@ Or open `clients/android` in Android Studio and run the `app` configuration.
 The release build is signed by whoever distributes it: the repository carries
 no key, and the client is distributed internally, as an APK.
 
+## Testing without a deployment
+
+[`docs/testing.md`](docs/testing.md) says how: there is a fake deployment in
+[`tools/`](tools/) that speaks the wire the client speaks, so the pairing,
+the conversation list and the whole of the chat can be exercised on a phone
+with no deployment behind them.
+
 ## Tests
 
 The unit tests run on the JVM and need nothing but the SDK:
